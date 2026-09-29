@@ -37,3 +37,34 @@ output is in `dist/`. Run the API as a Node.js service from `server/` with
 `npm start`. Set the frontend's `VITE_API_URL` to the deployed API address and
 configure the API environment variables in the hosting provider. Do not deploy
 or commit local `.env` files.
+
+## Deploy for public use
+
+This repository includes a Render Blueprint for the API. A public deployment
+also needs a MongoDB database and a frontend deployment:
+
+1. Create a MongoDB Atlas database and a database user. Copy the connection
+   string for the database; keep its password private. Configure Atlas network
+   access for the Render service's outbound IP addresses.
+2. In Render, create a new Blueprint from this GitHub repository and apply
+   `render.yaml`. Enter the Atlas connection string as `MONGO_URI`. Render
+   generates `JWT_SECRET`; set `CLIENT_URL` temporarily to `http://localhost:5173`
+   until the frontend is deployed.
+3. Wait for the API deployment and copy its Render URL, for example
+   `https://student-attendance-api.onrender.com`.
+4. Import this repository into Vercel. Leave the project root at the repository
+   root and set `VITE_API_URL` to the API URL with `/api` appended, for example
+   `https://student-attendance-api.onrender.com/api`. Deploy the frontend.
+5. Copy the Vercel site URL. In the Render service's environment settings, set
+   `CLIENT_URL` to that exact URL, then redeploy the API.
+6. Open the Vercel site, create a teacher account, and test login, student
+   management, and attendance using non-sensitive test data first.
+
+The frontend's API URL is included at build time, so redeploy the frontend after
+changing `VITE_API_URL`. Never put database credentials, SMTP passwords, or
+other secrets in Vercel's `VITE_*` variables or in GitHub. Only use real student
+information after confirming access controls, backups, and your institution's
+data-protection requirements. To enable password-reset emails, also configure
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `MAIL_FROM` in
+Render's environment settings. Teacher registration is public; it does not
+create a principal account.
