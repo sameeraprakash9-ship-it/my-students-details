@@ -44,14 +44,14 @@ This repository includes a Render Blueprint for the API. A public deployment
 also needs a MongoDB database and a frontend deployment:
 
 1. Create a MongoDB Atlas database and a database user. Copy the connection
-   string for the database; keep its password private. Configure Atlas network
-   access for the Render service's outbound IP addresses.
+   string for the database; keep its password private.
 2. In Render, create a new Blueprint from this GitHub repository and apply
    `render.yaml`. Enter the Atlas connection string as `MONGO_URI`. Render
    generates `JWT_SECRET`; set `CLIENT_URL` temporarily to `http://localhost:5173`
    until the frontend is deployed.
-3. Wait for the API deployment and copy its Render URL, for example
-   `https://student-attendance-api.onrender.com`.
+3. In Atlas Network Access, allow the outbound IP addresses listed for the
+   Render service, then redeploy the API and wait for its health check to pass.
+   Copy its Render URL, for example `https://student-attendance-api.onrender.com`.
 4. Import this repository into Vercel. Leave the project root at the repository
    root and set `VITE_API_URL` to the API URL with `/api` appended, for example
    `https://student-attendance-api.onrender.com/api`. Deploy the frontend.
