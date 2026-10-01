@@ -4,24 +4,6 @@ import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate, use
 import './styles.css';
 import { attendanceApi, authApi, studentsApi } from './services/api';
 
-const initialStudents = [
-  { id: 1, name: 'Ananya Reddy', email: 'ananya@example.com', phone: '+91 98765 43210', rollNo: 'CS-301', course: 'Computer Science', year: '3rd Year', gender: 'Female', dob: '2004-05-12', status: 'Active' },
-  { id: 2, name: 'Rahul Kumar', email: 'rahul@example.com', phone: '+91 98765 43211', rollNo: 'IT-204', course: 'Information Technology', year: '2nd Year', gender: 'Male', dob: '2005-02-18', status: 'Active' },
-  { id: 3, name: 'Sneha Sharma', email: 'sneha@example.com', phone: '+91 98765 43212', rollNo: 'CS-401', course: 'Computer Science', year: '4th Year', gender: 'Female', dob: '2003-09-27', status: 'Active' },
-  { id: 4, name: 'Arjun Prakash', email: 'arjun@example.com', phone: '+91 98765 43213', rollNo: 'EC-102', course: 'Electronics', year: '1st Year', gender: 'Male', dob: '2006-01-08', status: 'Active' },
-  { id: 5, name: 'Divya Nair', email: 'divya@example.com', phone: '+91 98765 43214', rollNo: 'IT-305', course: 'Information Technology', year: '3rd Year', gender: 'Female', dob: '2004-11-21', status: 'Active' },
-  { id: 6, name: 'Suhaas', email: 'suhaas@example.com', phone: '9876543215', rollNo: 'ST-006', course: 'Computer Science', year: '1st Year', gender: 'Male', dob: '2006-03-14', status: 'Active' },
-  { id: 7, name: 'Samira Prakash', email: 'samira@example.com', phone: '9876543216', rollNo: 'ST-007', course: 'Information Technology', year: '1st Year', gender: 'Female', dob: '2006-07-22', status: 'Active' },
-  { id: 8, name: 'Navin David', email: 'navin@example.com', phone: '9876543217', rollNo: 'ST-008', course: 'BCA', year: '2nd Year', gender: 'Male', dob: '2005-04-30', status: 'Active' },
-  { id: 9, name: 'Ganesh', email: 'ganesh@example.com', phone: '9876543218', rollNo: 'ST-009', course: 'B.Tech', year: '2nd Year', gender: 'Male', dob: '2005-08-16', status: 'Active' },
-  { id: 10, name: 'Ramu', email: 'ramu@example.com', phone: '9876543219', rollNo: 'ST-010', course: 'Electronics', year: '3rd Year', gender: 'Male', dob: '2004-12-05', status: 'Active' },
-  { id: 11, name: 'Ramya', email: 'ramya@example.com', phone: '9876543220', rollNo: 'ST-011', course: 'BCA', year: '3rd Year', gender: 'Female', dob: '2004-06-10', status: 'Active' },
-  { id: 12, name: 'Prathap', email: 'prathap@example.com', phone: '9876543221', rollNo: 'ST-012', course: 'B.Tech', year: '4th Year', gender: 'Male', dob: '2003-10-25', status: 'Active' },
-  { id: 13, name: 'Pravin', email: 'pravin@example.com', phone: '9876543222', rollNo: 'ST-013', course: 'Computer Science', year: '4th Year', gender: 'Male', dob: '2003-05-19', status: 'Active' },
-  { id: 14, name: 'Raji', email: 'raji@example.com', phone: '9876543223', rollNo: 'ST-014', course: 'Information Technology', year: '2nd Year', gender: 'Female', dob: '2005-01-29', status: 'Active' },
-  { id: 15, name: 'Raju', email: 'raju@example.com', phone: '9876543224', rollNo: 'ST-015', course: 'Electronics', year: '1st Year', gender: 'Male', dob: '2006-09-03', status: 'Active' },
-];
-
 const courseOptions = [
   'Computer Science',
   'Information Technology',
@@ -37,20 +19,10 @@ const courseOptions = [
   'Other',
 ];
 
-const getStudents = () => {
-  const saved = JSON.parse(localStorage.getItem('students') || 'null');
-  if (!saved) return initialStudents;
-  const existingNames = new Set(saved.map((student) => student.name.toLowerCase()));
-  return [...saved, ...initialStudents.filter((student) => !existingNames.has(student.name.toLowerCase()))];
-};
-const mergeSeedStudents = (students) => {
-  const existingNames = new Set(students.map((student) => student.name.toLowerCase()));
-  return [...students, ...initialStudents.filter((student) => !existingNames.has(student.name.toLowerCase()))];
-};
-const getAttendance = () => JSON.parse(localStorage.getItem('attendance') || 'null') || {};
 const apiUnavailable = (error) => !error.response;
 const responseData = (response) => response.data || {};
 const normalizeStudent = (student) => ({ ...student, id: student.id || student._id });
+const dateInputValue = (date = new Date()) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const getSignedInUser = () => {
   try {
     return JSON.parse(sessionStorage.getItem('user') || 'null');
@@ -91,25 +63,54 @@ const Layout = ({ children }) => {
         <NavLink to="/students"><span className="nav-icon">♙</span><span>Students</span></NavLink>
         <NavLink to="/attendance"><span className="nav-icon">✓</span><span>Attendance</span></NavLink>
       </nav>
-      <button className="logout" onClick={() => { sessionStorage.removeItem('attendance-auth'); sessionStorage.removeItem('token'); sessionStorage.removeItem('user'); navigate('/login'); }}>↪ <span>Logout</span></button>
+      <button className="logout" onClick={() => { sessionStorage.removeItem('token'); sessionStorage.removeItem('user'); navigate('/login'); }}>↪ <span>Logout</span></button>
     </aside>
     <section className="content"><header><div><h2>{greeting}, {name.split(/\s+/)[0]}! <span className="wave">👋</span></h2><p>Here’s what’s happening with your students today.</p></div><div className="header-actions"><span className="bell" aria-hidden="true">🔔</span><button className="theme-toggle" type="button" aria-label={`Switch to ${darkMode ? 'light' : 'dark'} mode`} aria-pressed={darkMode} onClick={() => setDarkMode((current) => !current)}>{darkMode ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z" /></svg>}</button><div className="mini-avatar">{initials}</div></div></header>{children}</section>
   </div>;
 };
 
 const Dashboard = () => {
-  const students = getStudents();
-  const attendance = getAttendance();
-  const present = Object.values(attendance).filter((x) => x === 'Present').length;
+  const [students, setStudents] = useState([]);
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const today = dateInputValue();
+  useEffect(() => {
+    let active = true;
+    Promise.all([studentsApi.listAll(), attendanceApi.list(today)])
+      .then(([studentsResponse, attendanceResponse]) => {
+        if (!active) return;
+        setStudents(studentsResponse.map(normalizeStudent));
+        setRecords(responseData(attendanceResponse).records || []);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.response?.data?.message || 'Unable to load dashboard data. Check the API connection.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [today]);
+  const counts = records.reduce((result, record) => {
+    result[record.status.toLowerCase()] += 1;
+    return result;
+  }, { present: 0, absent: 0, late: 0 });
+  const attendanceRate = records.length ? Math.round(((counts.present + counts.late) / records.length) * 100) : 0;
   return <main className="dashboard-page">
+    {loading && <div className="save-message">Loading dashboard…</div>}{error && <div className="login-error">{error}</div>}
     <div className="stats">
-      <Stat icon="♙" color="blue" label="Total Students" value={students.length} note="+12% from last month" />
-      <Stat icon="✓" color="green" label="Present Today" value={present} note={`${students.length ? Math.round((present / students.length) * 100) : 0}% attendance rate`} />
-      <Stat icon="!" color="orange" label="Absent Today" value={Math.max(students.length - present, 0)} note={`${students.length ? Math.round(((students.length - present) / students.length) * 100) : 0}% of total students`} />
-      <Stat icon="◷" color="purple" label="Avg. Attendance" value="87.5%" note="+3.2% from last month" />
+      <Stat icon="♙" color="blue" label="Total Students" value={students.length} note="Enrolled students" />
+      <Stat icon="✓" color="green" label="Present Today" value={counts.present} note={`${counts.late} arrived late`} />
+      <Stat icon="!" color="orange" label="Absent Today" value={counts.absent} note={`${records.length} attendance records`} />
+      <Stat icon="◷" color="purple" label="Attendance Rate" value={`${attendanceRate}%`} note="Present or late today" />
     </div>
-    <div className="grid-two"><div className="panel chart-panel"><div className="panel-title"><div><h3>Attendance Overview</h3><p>Weekly attendance statistics</p></div><select><option>This Week</option><option>This Month</option></select></div><div className="chart"><div className="bars">{[64,76,55,82,68,91,72].map((h, i) => <div className="bar-group" key={i}><div className="bar" style={{ height: `${h}%` }}></div><small>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</small></div>)}</div></div></div>
-      <div className="panel"><div className="panel-title"><div><h3>Recent Activity</h3><p>Latest attendance updates</p></div><Link to="/attendance" className="view-link">View all</Link></div><Activity name="Ananya Reddy" text="marked present" time="2 mins ago" /><Activity name="Rahul Kumar" text="marked absent" time="18 mins ago" absent /><Activity name="Sneha Sharma" text="marked present" time="35 mins ago" /><Activity name="Arjun Prakash" text="marked late" time="1 hour ago" late /></div></div>
+    <div className="grid-two"><div className="panel chart-panel"><div className="panel-title"><div><h3>Attendance Overview</h3><p>Today's recorded attendance</p></div><Link to="/attendance" className="view-link">Mark attendance</Link></div><div className="chart"><div className="bars">{[
+      { label: 'Present', value: counts.present, color: 'green' },
+      { label: 'Absent', value: counts.absent, color: 'orange' },
+      { label: 'Late', value: counts.late, color: 'purple' },
+      { label: 'Unmarked', value: Math.max(students.length - records.length, 0), color: 'blue' },
+    ].map((item) => <div className="bar-group" key={item.label}><div className={`bar ${item.color}`} style={{ height: `${Math.max(item.value ? item.value / Math.max(students.length, 1) * 100 : 0, 4)}%` }}></div><small>{item.label} · {item.value}</small></div>)}</div></div></div>
+      <div className="panel"><div className="panel-title"><div><h3>Recent Activity</h3><p>Today's attendance records</p></div><Link to="/attendance" className="view-link">View all</Link></div>{records.slice(0, 4).map((record) => <Activity key={record._id} name={record.student?.name || 'Student'} text={`marked ${record.status.toLowerCase()}`} time="Today" absent={record.status === 'Absent'} late={record.status === 'Late'} />)}{records.length === 0 && <p>No attendance recorded today.</p>}</div></div>
     <div className="panel quick-panel"><div><h3>Quick Actions</h3><p>Manage your attendance easily</p></div><div className="quick-actions"><Link to="/students" className="action blue-action">+ <span>Add New Student</span></Link><Link to="/attendance" className="action green-action">✓ <span>Mark Attendance</span></Link><Link to="/students" className="action purple-action">▤ <span>View Reports</span></Link></div></div>
   </main>;
 };
@@ -119,7 +120,7 @@ const Activity = ({ name, text, time, absent, late }) => <div className="activit
 
 const Students = () => {
   const emptyForm = { name: '', email: '', phone: '', aadhaarNumber: '', rollNo: '', course: 'Computer Science', year: '1st Year', gender: 'Male', dob: '', status: 'Active', parentName: '', parentPhone: '', parentEmail: '', address: '', photo: '', signature: '' };
-  const [students, setStudents] = useState(getStudents);
+  const [students, setStudents] = useState([]);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [showForm, setShowForm] = useState(false);
@@ -128,8 +129,8 @@ const Students = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
-    studentsApi.list({ limit: 100 }).then((response) => setStudents(mergeSeedStudents((responseData(response).students || []).map(normalizeStudent)))).catch((requestError) => {
-      setError(apiUnavailable(requestError) ? 'API unavailable. Showing local demo data.' : (requestError.response?.data?.message || 'Unable to load students.'));
+    studentsApi.listAll().then((students) => setStudents(students.map(normalizeStudent))).catch((requestError) => {
+      setError(requestError.response?.data?.message || 'Unable to load students. Check the API connection.');
     }).finally(() => setLoading(false));
   }, []);
   const filtered = useMemo(() => students.filter((s) => {
@@ -145,13 +146,20 @@ const Students = () => {
       const normalized = normalizeStudent(savedStudent);
       setStudents(editingId ? students.map((student) => student.id === editingId ? normalized : student) : [normalized, ...students]);
     } catch (requestError) {
-      if (!apiUnavailable(requestError)) { setError(requestError.response?.data?.message || 'Unable to save student.'); return; }
-      const next = editingId ? students.map((student) => student.id === editingId ? { ...student, ...form } : student) : [...students, { ...form, id: Date.now() }];
-      setStudents(next); localStorage.setItem('students', JSON.stringify(next)); setError('API unavailable. Saved to local demo data.');
+      setError(requestError.response?.data?.message || 'Unable to save student. Check the API connection.');
+      return;
     }
     setForm(emptyForm); setEditingId(null); setShowForm(false);
   };
-  const edit = (student) => { setForm({ ...emptyForm, ...student }); setEditingId(student.id); setShowForm(true); };
+  const edit = (student) => {
+    const fields = Object.fromEntries(Object.keys(emptyForm).map((key) => [
+      key,
+      key === 'dob' && student[key] ? String(student[key]).slice(0, 10) : student[key] ?? emptyForm[key],
+    ]));
+    setForm(fields);
+    setEditingId(student.id);
+    setShowForm(true);
+  };
   const selectPhoto = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -172,8 +180,7 @@ const Students = () => {
     setError('');
     try { await studentsApi.remove(id); setStudents(students.filter((s) => s.id !== id)); }
     catch (requestError) {
-      if (!apiUnavailable(requestError)) { setError(requestError.response?.data?.message || 'Unable to delete student.'); return; }
-      const next = students.filter((s) => s.id !== id); setStudents(next); localStorage.setItem('students', JSON.stringify(next)); setError('API unavailable. Removed from local demo data.');
+      setError(requestError.response?.data?.message || 'Unable to delete student. Check the API connection.');
     }
   };
   return <main className="students-page"><div className="page-heading"><div><h1>Students</h1><p>Manage profiles, contact details and enrollment status</p></div><button className="primary" onClick={() => { setForm(emptyForm); setEditingId(null); setShowForm(!showForm); }}>+ Add Student</button></div>{loading && <div className="save-message">Loading students…</div>}{error && <div className="login-error">{error}</div>}
@@ -184,9 +191,9 @@ const Students = () => {
 };
 
 const Attendance = () => {
-  const [students, setStudents] = useState(getStudents);
-  const [records, setRecords] = useState(getAttendance);
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [students, setStudents] = useState([]);
+  const [records, setRecords] = useState({});
+  const [date, setDate] = useState(dateInputValue);
   const [query, setQuery] = useState('');
   const [course, setCourse] = useState('All departments');
   const [notes, setNotes] = useState('');
@@ -194,30 +201,42 @@ const Attendance = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
-    studentsApi.list({ limit: 100 }).then((response) => setStudents((responseData(response).students || []).map(normalizeStudent))).catch((requestError) => {
-      setError(apiUnavailable(requestError) ? 'API unavailable. Showing local demo data.' : (requestError.response?.data?.message || 'Unable to load students.'));
-    });
-    attendanceApi.list(date).then((response) => {
-      setRecords(Object.fromEntries((responseData(response).records || []).map((record) => [record.student?._id || record.student, record.status])));
-    }).catch((requestError) => {
-      if (apiUnavailable(requestError)) setRecords(getAttendance());
-      else setError(requestError.response?.data?.message || 'Unable to load attendance.');
-    }).finally(() => setLoading(false));
+    let active = true;
+    setLoading(true);
+    setError('');
+    setRecords({});
+    setNotes('');
+    setSaved(false);
+    Promise.all([studentsApi.listAll(), attendanceApi.list(date)])
+      .then(([studentsResponse, attendanceResponse]) => {
+        if (!active) return;
+        const attendanceRecords = responseData(attendanceResponse).records || [];
+        setStudents(studentsResponse.map(normalizeStudent));
+        setRecords(Object.fromEntries(attendanceRecords.map((record) => [record.student?._id || record.student, record.status])));
+        setNotes(attendanceRecords[0]?.notes || '');
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.response?.data?.message || 'Unable to load attendance. Check the API connection.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, [date]);
   const update = (id, status) => { setRecords({ ...records, [id]: status }); setSaved(false); };
   const markAllPresent = () => { setRecords(Object.fromEntries(students.map((student) => [student.id, 'Present']))); setSaved(false); };
   const saveAttendance = async () => {
     setError('');
-    localStorage.setItem('attendance', JSON.stringify(records));
-    localStorage.setItem('attendanceMeta', JSON.stringify({ date, notes }));
-    setSaved(true);
+    setSaved(false);
+    if (Object.keys(records).length === 0) {
+      setError('Mark attendance for at least one student before saving.');
+      return;
+    }
     try {
-      await Promise.all(Object.entries(records).map(([student, status]) => attendanceApi.save({ student, date: `${date}T00:00:00.000Z`, status, notes })));
-      setError('');
+      await Promise.all(Object.entries(records).map(([student, status]) => attendanceApi.save({ student, date, status, notes })));
+      setSaved(true);
     } catch (requestError) {
-      setError(apiUnavailable(requestError)
-        ? 'Saved on this device. Connect the database to sync attendance online.'
-        : 'Saved on this device. The server could not sync this attendance.');
+      setError(requestError.response?.data?.message || 'Unable to save attendance. Check the API connection.');
     }
   };
   const clearMarks = () => { setRecords({}); setSaved(false); };
@@ -249,7 +268,6 @@ const Login = () => {
       return;
     }
     setError('');
-    sessionStorage.removeItem('attendance-auth');
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
     try {
@@ -262,19 +280,9 @@ const Login = () => {
       }
       sessionStorage.setItem('token', responseData(response).token);
       sessionStorage.setItem('user', JSON.stringify(user));
-      sessionStorage.setItem('attendance-auth', 'true');
       navigate('/');
     } catch (requestError) {
-      if (apiUnavailable(requestError)) {
-        sessionStorage.setItem('user', JSON.stringify({
-          name: selectedRole === 'headmaster' ? 'Principal' : 'Teacher',
-          email,
-          role: selectedRole === 'headmaster' ? 'admin' : 'teacher',
-        }));
-        sessionStorage.setItem('attendance-auth', 'true');
-        setError('API unavailable. Using local demo mode.');
-        navigate('/');
-      } else setError(requestError.response?.data?.message || 'Unable to sign in.');
+      setError(requestError.response?.data?.message || 'Cannot connect to the server. Please try again later.');
     }
   };
   return <div className="login-page"><div className="login-card"><span className="brand-mark large" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span><h1>Sign in</h1><p>Sign in to manage student attendance</p><form name="teacher-login" onSubmit={signIn} autoComplete="on"><label>Login as<select name="role" value={selectedRole} onChange={(event) => { setSelectedRole(event.target.value); localStorage.setItem('login-role', event.target.value); }}><option value="teacher">Teacher</option><option value="headmaster">Principal</option></select></label><label>Email address<input type="email" name="username" autoComplete="username" value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} placeholder="you@example.com" /></label><label>Password<span className="password-input-wrap"><input type={showPassword ? 'text' : 'password'} name="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter password" /><button className="password-visibility" type="button" aria-label={showPassword ? 'Release to hide password' : 'Hold to show password'} aria-pressed={showPassword} onPointerDown={(event) => { event.preventDefault(); setShowPassword(true); }} onPointerUp={() => setShowPassword(false)} onPointerLeave={() => setShowPassword(false)} onPointerCancel={() => setShowPassword(false)} onKeyDown={(event) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); setShowPassword(true); } }} onKeyUp={(event) => { if (event.key === ' ' || event.key === 'Enter') setShowPassword(false); }} onBlur={() => setShowPassword(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{showPassword && <path d="m4 4 16 16" />}</svg></button></span></label>{error && <div className="login-error">{error}</div>}<button className="primary full" type="submit">Sign in</button><Link className="forgot-password-link" to="/forgot-password">Forgot password?</Link></form><p className="register-prompt">New teacher? <Link to="/register">Create a teacher account</Link></p></div></div>;
@@ -305,7 +313,6 @@ const RegisterTeacher = () => {
       const response = await authApi.register({ name, email, password });
       sessionStorage.setItem('token', responseData(response).token);
       sessionStorage.setItem('user', JSON.stringify(responseData(response).user));
-      sessionStorage.setItem('attendance-auth', 'true');
       localStorage.setItem('teacher-email', email);
       navigate('/');
     } catch (requestError) {
@@ -372,7 +379,7 @@ const ResetPassword = () => {
   return <div className="login-page"><div className="login-card"><span className="brand-mark large" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span><h1>Set a new password</h1><p>Choose a password with at least 6 characters.</p>{message ? <div className="reset-success" role="status">{message}<Link className="forgot-password-link" to="/login">Back to sign in</Link></div> : <form onSubmit={updatePassword}><label>New password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm new password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Updating…' : 'Update password'}</button></form>}</div></div>;
 };
 
-const ProtectedApp = () => (sessionStorage.getItem('token') || sessionStorage.getItem('attendance-auth') === 'true')
+const ProtectedApp = () => sessionStorage.getItem('token')
   ? <Layout><Routes><Route path="/" element={<Dashboard />} /><Route path="/students" element={<Students />} /><Route path="/attendance" element={<Attendance />} /></Routes></Layout>
   : <Navigate to="/login" replace />;
 

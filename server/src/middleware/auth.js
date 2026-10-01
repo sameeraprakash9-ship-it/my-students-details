@@ -7,13 +7,15 @@ export const requireAuth = async (request, response, next) => {
     return response.status(401).json({ message: 'Authorization token is required' });
   }
 
+  let payload;
   try {
-    const payload = jwt.verify(header.slice(7), process.env.JWT_SECRET);
-    const user = await User.findById(payload.userId).select('-password');
-    if (!user) return response.status(401).json({ message: 'User is no longer available' });
-    request.user = user;
-    return next();
-  } catch (error) {
+    payload = jwt.verify(header.slice(7), process.env.JWT_SECRET);
+  } catch {
     return response.status(401).json({ message: 'Invalid or expired authorization token' });
   }
+
+  const user = await User.findById(payload.userId).select('-password');
+  if (!user) return response.status(401).json({ message: 'User is no longer available' });
+  request.user = user;
+  return next();
 };

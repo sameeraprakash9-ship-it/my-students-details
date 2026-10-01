@@ -20,6 +20,18 @@ export const authApi = {
 
 export const studentsApi = {
   list: (params) => api.get('/students', { params }),
+  listAll: async () => {
+    const students = [];
+    let page = 1;
+    let pages = 1;
+    do {
+      const response = await api.get('/students', { params: { page, limit: 100 } });
+      students.push(...(response.data.students || []));
+      pages = response.data.pagination?.pages || 1;
+      page += 1;
+    } while (page <= pages);
+    return students;
+  },
   create: (payload) => api.post('/students', payload),
   update: (id, payload) => api.patch(`/students/${id}`, payload),
   remove: (id) => api.delete(`/students/${id}`),

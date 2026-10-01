@@ -6,26 +6,34 @@ import User from '../models/User.js';
 
 const createToken = (userId) => jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email, role: user.role });
+const isValidEmail = (value) => typeof value === 'string'
+  && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 export const register = async (request, response) => {
-  const { name, email, password } = request.body;
-  if (!name || !email || !password) return response.status(400).json({ message: 'Name, email, and password are required' });
+  const { name, email, password } = request.body || {};
+  if (typeof name !== 'string' || !name.trim() || !isValidEmail(email) || typeof password !== 'string') {
+    return response.status(400).json({ message: 'A name, valid email, and password are required' });
+  }
   if (password.length < 6) return response.status(400).json({ message: 'Password must be at least 6 characters' });
-  const exists = await User.findOne({ email: email.toLowerCase() });
+  const normalizedEmail = email.trim().toLowerCase();
+  const exists = await User.findOne({ email: normalizedEmail });
   if (exists) return response.status(409).json({ message: 'Email is already registered' });
-  const user = await User.create({ name, email, password: await bcrypt.hash(password, 12), role: 'teacher' });
+  const user = await User.create({ name: name.trim(), email: normalizedEmail, password: await bcrypt.hash(password, 12), role: 'teacher' });
   return response.status(201).json({ token: createToken(user.id), user: publicUser(user) });
 };
 
 export const login = async (request, response) => {
-  const { email, password } = request.body;
-  const user = await User.findOne({ email: email?.toLowerCase() });
-  if (!user || !(await bcrypt.compare(password || '', user.password))) return response.status(401).json({ message: 'Invalid email or password' });
+  const { email, password } = request.body || {};
+  if (!isValidEmail(email) || typeof password !== 'string') {
+    return response.status(400).json({ message: 'A valid email and password are required' });
+  }
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  if (!user || !(await bcrypt.compare(password, user.password))) return response.status(401).json({ message: 'Invalid email or password' });
   return response.json({ token: createToken(user.id), user: publicUser(user) });
 };
 
 export const requestPasswordReset = async (request, response) => {
-  const { email } = request.body;
+  const { email } = request.body || {};
   if (typeof email !== 'string' || !email.trim()) {
     return response.status(400).json({ message: 'Email address is required' });
   }
@@ -39,6 +47,9 @@ export const requestPasswordReset = async (request, response) => {
     return response.status(503).json({ message: 'Gmail is not configured. Add SMTP_USER and a Gmail App Password as SMTP_PASSWORD to server/.env.' });
   }
 
+  if (!isValidEmail(email)) {
+    return response.status(400).json({ message: 'Enter a valid email address' });
+  }
   const user = await User.findOne({ email: email.trim().toLowerCase() });
   if (!user) return response.json({ message: 'If an account exists for this email, a reset link has been sent.' });
 
@@ -78,7 +89,7 @@ export const requestPasswordReset = async (request, response) => {
 
 export const resetPassword = async (request, response) => {
   const { token } = request.params;
-  const { password } = request.body;
+  const { password } = request.body || {};
   if (typeof password !== 'string' || password.length < 6) {
     return response.status(400).json({ message: 'Password must be at least 6 characters' });
   }
