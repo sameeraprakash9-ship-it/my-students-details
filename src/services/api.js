@@ -12,6 +12,7 @@ api.interceptors.request.use((config) => {
 
 export const authApi = {
   register: (payload) => api.post('/auth/register', payload),
+  registerPrincipal: (payload) => api.post('/auth/register-principal', payload),
   login: (payload) => api.post('/auth/login', payload),
   requestPasswordReset: (payload) => api.post('/auth/forgot-password', payload),
   resetPassword: (token, payload) => api.post(`/auth/reset-password/${encodeURIComponent(token)}`, payload),
@@ -39,6 +40,7 @@ export const studentsApi = {
 
 export const attendanceApi = {
   list: (date) => api.get('/attendance', { params: { date } }),
+  report: (params) => api.get('/attendance/report', { params }),
   save: (payload) => api.put('/attendance', payload),
 };
 

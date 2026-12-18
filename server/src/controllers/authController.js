@@ -22,6 +22,44 @@ export const register = async (request, response) => {
   return response.status(201).json({ token: createToken(user.id), user: publicUser(user) });
 };
 
+export const registerPrincipal = async (request, response) => {
+  const remoteAddress = request.socket.remoteAddress || '';
+  const isLoopback = remoteAddress === '::1'
+    || remoteAddress === '127.0.0.1'
+    || remoteAddress.startsWith('::ffff:127.');
+  if (process.env.NODE_ENV === 'production' || !isLoopback) {
+    return response.status(403).json({ message: 'Principal account setup is only available from a local development connection.' });
+  }
+
+  const { name, email, password } = request.body || {};
+  if (typeof name !== 'string' || !name.trim() || !isValidEmail(email) || typeof password !== 'string') {
+    return response.status(400).json({ message: 'A name, valid email, and password are required' });
+  }
+  if (password.length < 6) return response.status(400).json({ message: 'Password must be at least 6 characters' });
+  if (await User.exists({ role: 'admin' })) {
+    return response.status(409).json({ message: 'The principal account has already been created.' });
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+  if (await User.exists({ email: normalizedEmail })) {
+    return response.status(409).json({ message: 'Email is already registered' });
+  }
+
+  try {
+    const user = await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: await bcrypt.hash(password, 12),
+      role: 'admin',
+    });
+    return response.status(201).json({ token: createToken(user.id), user: publicUser(user) });
+  } catch (error) {
+    if (error.code === 11000) {
+      return response.status(409).json({ message: 'The principal account has already been created or this email is already registered.' });
+    }
+    throw error;
+  }
+};
+
 export const login = async (request, response) => {
   const { email, password } = request.body || {};
   if (!isValidEmail(email) || typeof password !== 'string') {

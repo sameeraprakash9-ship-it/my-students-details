@@ -19,6 +19,10 @@ npm run dev
 Update `server/.env` with your MongoDB connection string and a long, random
 `JWT_SECRET`. Configure the SMTP values if email features are needed.
 
+To create the first principal, choose **Principal** on the login page and select
+**Create the principal account** in the local development app. Setup is blocked
+in production and after a principal account already exists.
+
 Start the frontend in a second terminal from the repository root:
 
 ```powershell
