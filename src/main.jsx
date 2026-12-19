@@ -5,19 +5,85 @@ import './styles.css';
 import { attendanceApi, authApi, studentsApi } from './services/api';
 
 const courseOptions = [
+  'LKG',
+  'UKG',
+  '1st Class',
+  '2nd Class',
+  '3rd Class',
+  '4th Class',
+  '5th Class',
+  '6th Class',
+  '7th Class',
+  '8th Class',
+  '9th Class',
+  '10th Class',
+  'Intermediate - MPC',
+  'Intermediate - BiPC',
+  'Intermediate - CEC',
+  'Intermediate - MEC',
+  'Intermediate - HEC',
+  'Intermediate - Vocational',
+  'BA',
+  'BA - English',
+  'BA - Economics',
+  'BA - Political Science',
+  'BA - History',
+  'BA - Psychology',
+  'BCom',
+  'BCom - Computers',
+  'BSc',
+  'BSc - Mathematics',
+  'BSc - Physics',
+  'BSc - Chemistry',
+  'BSc - Biology',
+  'BEd',
+  'LLB',
   'Computer Science',
   'Information Technology',
   'Electronics and Communication',
   'Electrical Engineering',
   'Mechanical Engineering',
   'Civil Engineering',
+  'Automobile Engineering',
+  'Chemical Engineering',
+  'Biomedical Engineering',
+  'Artificial Intelligence',
+  'Data Science',
+  'Cyber Security',
+  'Diploma / Polytechnic',
   'B.Tech',
+  'BE',
+  'M.Tech',
   'BCA',
   'BBA',
-  'MCA',
   'MBA',
+  'MCA',
+  'MCom',
+  'MA',
+  'MSc',
+  'MBBS',
+  'BDS',
+  'B.Pharmacy',
+  'D.Pharmacy',
+  'Nursing',
+  'DCA',
+  'PGDCA',
+  'ITI',
   'Other',
 ];
+
+const BrandMark = ({ large = false }) => (
+  <span className={`brand-mark${large ? ' large' : ''}`} aria-hidden="true">
+    <svg viewBox="0 0 48 48">
+      <path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" />
+      <path d="m10.5 18.5 13.5-7 13.5 7-13.5 7-13.5-7Z" fill="#f4cf92" />
+      <path d="M16 22v8c4.8 3.5 11.2 3.5 16 0v-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M37.5 19v9" fill="none" stroke="#f4cf92" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="37.5" cy="30" r="1.8" fill="#f4cf92" />
+      <path d="M20 35h8" fill="none" stroke="#f4cf92" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  </span>
+);
 
 const apiUnavailable = (error) => !error.response;
 const responseData = (response) => response.data || {};
@@ -56,7 +122,7 @@ const Layout = ({ children }) => {
   }, [darkMode]);
   return <div className="app-shell">
     <aside className={`sidebar ${location.pathname === '/attendance' || location.pathname === '/reports' ? 'sidebar-campus' : ''}`}>
-      <Link className="brand" to="/" aria-label="Go to dashboard"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span><span>Student<br /><b>Attendance</b><small>MANAGEMENT SYSTEM</small></span></Link>
+      <Link className="brand" to="/" aria-label="Go to dashboard"><BrandMark /><span>Student<br /><b>Attendance</b><small>MANAGEMENT SYSTEM</small></span></Link>
       <div className="user-card"><div className="avatar">{initials}</div><div><b>{name}</b><small>{roleLabel}</small></div></div>
       <nav className="side-nav">
         <p className="nav-label">MENU</p>
@@ -554,7 +620,7 @@ const Login = () => {
   };
   return <div className="login-page sign-in-page">
     <div className="login-card">
-      <span className="brand-mark large" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span>
+      <BrandMark large />
       <h1>Sign in</h1>
       <p>Sign in to manage student attendance</p>
       <form name="teacher-login" onSubmit={signIn} autoComplete="on">
@@ -605,7 +671,7 @@ const RegisterTeacher = () => {
     }
   };
 
-  return <div className="login-page"><div className="login-card"><span className="brand-mark large" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span><h1>Create teacher account</h1><p>Register to manage student attendance.</p><form name="teacher-register" onSubmit={createAccount} autoComplete="on"><label>Full name<input type="text" name="name" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} /></label><label>Password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Creating account…' : 'Create account'}</button></form><Link className="forgot-password-link" to="/login">Back to sign in</Link></div></div>;
+  return <div className="login-page"><div className="login-card"><BrandMark large /><h1>Create teacher account</h1><p>Register to manage student attendance.</p><form name="teacher-register" onSubmit={createAccount} autoComplete="on"><label>Full name<input type="text" name="name" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} /></label><label>Password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Creating account…' : 'Create account'}</button></form><Link className="forgot-password-link" to="/login">Back to sign in</Link></div></div>;
 };
 
 const RegisterPrincipal = () => {
@@ -643,7 +709,7 @@ const RegisterPrincipal = () => {
     }
   };
 
-  return <div className="login-page"><div className="login-card"><span className="brand-mark large" aria-hidden="true">SA</span><h1>Create principal account</h1><p>Set up the first principal account from this local development app.</p><form name="principal-register" onSubmit={createAccount} autoComplete="on"><label>Full name<input type="text" name="name" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} /></label><label>Password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error" role="alert">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Creating account…' : 'Create principal account'}</button></form><Link className="forgot-password-link" to="/login">Back to sign in</Link></div></div>;
+  return <div className="login-page"><div className="login-card"><BrandMark large /><h1>Create principal account</h1><p>Set up the first principal account from this local development app.</p><form name="principal-register" onSubmit={createAccount} autoComplete="on"><label>Full name<input type="text" name="name" autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} /></label><label>Password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error" role="alert">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Creating account…' : 'Create principal account'}</button></form><Link className="forgot-password-link" to="/login">Back to sign in</Link></div></div>;
 };
 
 const ForgotPassword = () => {
@@ -667,7 +733,7 @@ const ForgotPassword = () => {
     }
   };
 
-  return <div className="login-page"><div className="login-card"><span className="brand-mark large" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span><h1>Forgot password?</h1><p>Enter your account email and we’ll send a secure reset link.</p><form onSubmit={requestReset}><label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} placeholder="you@example.com" /></label>{error && <div className="login-error">{error}</div>}{message && <div className="reset-success" role="status">{message}</div>}<button className="primary full" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send reset link'}</button></form><Link className="forgot-password-link" to="/login">Back to sign in</Link></div></div>;
+  return <div className="login-page"><div className="login-card"><BrandMark large /><h1>Forgot password?</h1><p>Enter your account email and we’ll send a secure reset link.</p><form onSubmit={requestReset}><label>Email address<input type="email" name="email" autoComplete="email" required value={email} onChange={(event) => { setEmail(event.target.value); localStorage.setItem('teacher-email', event.target.value); }} placeholder="you@example.com" /></label>{error && <div className="login-error">{error}</div>}{message && <div className="reset-success" role="status">{message}</div>}<button className="primary full" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send reset link'}</button></form><Link className="forgot-password-link" to="/login">Back to sign in</Link></div></div>;
 };
 
 const ResetPassword = () => {
@@ -697,7 +763,7 @@ const ResetPassword = () => {
     }
   };
 
-  return <div className="login-page"><div className="login-card"><span className="brand-mark large" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11.3-7.4 19.3-18 23C13.4 41.3 6 33.3 6 22V10L24 3Z" fill="rgba(255,255,255,.12)" stroke="currentColor" strokeWidth="1.7" /><text x="24" y="28" textAnchor="middle" fill="currentColor" fontFamily="inherit" fontSize="15" fontWeight="800" letterSpacing="-1">SA</text><path d="M17 33h14" stroke="#f0c895" strokeLinecap="round" strokeWidth="1.8" /></svg></span><h1>Set a new password</h1><p>Choose a password with at least 6 characters.</p>{message ? <div className="reset-success" role="status">{message}<Link className="forgot-password-link" to="/login">Back to sign in</Link></div> : <form onSubmit={updatePassword}><label>New password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm new password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Updating…' : 'Update password'}</button></form>}</div></div>;
+  return <div className="login-page"><div className="login-card"><BrandMark large /><h1>Set a new password</h1><p>Choose a password with at least 6 characters.</p>{message ? <div className="reset-success" role="status">{message}<Link className="forgot-password-link" to="/login">Back to sign in</Link></div> : <form onSubmit={updatePassword}><label>New password<input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} /></label><label>Confirm new password<input type="password" name="confirm-password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>{error && <div className="login-error">{error}</div>}<button className="primary full" type="submit" disabled={saving}>{saving ? 'Updating…' : 'Update password'}</button></form>}</div></div>;
 };
 
 const ProtectedApp = () => sessionStorage.getItem('token')
